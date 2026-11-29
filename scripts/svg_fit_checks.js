@@ -87,6 +87,14 @@ module.exports=async function svgChecks() {
 
 
   const layout=slides[index].templateLayout;
+  if(layout==='M55'){
+    const title=find('title');
+    const frames=Array.from({length:4},(_,i)=>find('card_'+(i+1)+'-frame')).filter(Boolean);
+    if(title && frames.length){
+      const text=ink(title), grid=union(frames.map(bounds));
+      if(!close((text.y+text.bottom)/2,(grid.y+grid.bottom)/2)) errors.push('M55: заголовок смещён относительно центра сетки карточек.');
+    }
+  }
   if(layout==='M01'&&index!==0) errors.push('M01 is reserved for the opening slide.');
   const badge=find('Supertitle');
   if(badge&&['M44B','M44C'].includes(layout)){

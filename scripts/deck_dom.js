@@ -14,7 +14,7 @@ async function buildSlides({referenceSlides, plan, assets, layoutSource}) {
   const mediaBank={...assets};
   const result=[], report=[];
 
-  async function fitPartnerLogo(slot, dataUri, opticalCenterY) {
+  async function fitPartnerLogo(slot, dataUri, {opticalCenterY, opticalHeight}) {
     const image=new Image();
     image.src=dataUri;
     await image.decode();
@@ -52,16 +52,33 @@ async function buildSlides({referenceSlides, plan, assets, layoutSource}) {
     const slotHeight=Number(slot.getAttribute('height'));
     const visibleWidth=(right-left)*scaleX, visibleHeight=(bottom-top)*scaleY;
     const heightLimit=slotWidth>3*slotHeight && visibleWidth<1.5*visibleHeight ? slotHeight*1.5 : slotHeight;
-    const fit=Math.min(slotWidth/visibleWidth,heightLimit/visibleHeight);
+    const brand=pair.querySelector('#logo');
+    const axis=Number(slot.dataset.lockupAxis);
+    const slotX=Number(slot.getAttribute('x'));
+    const brandRight=Number(brand.getAttribute('x'))+Number(brand.getAttribute('width'));
+    let fit=Math.min(slotWidth/visibleWidth,heightLimit/visibleHeight);
+    if(opticalHeight!==undefined){
+      if(!Number.isFinite(opticalHeight)||opticalHeight<=0||opticalHeight>1)
+        throw new Error('opticalHeight must be greater than 0 and at most 1.');
+      const capHeight=Number(brand.dataset.capHeight);
+      if(!(capHeight>0)) throw new Error('Missing reference cap height for the Bitrix24 wordmark.');
+      fit=Math.min(capHeight/(visibleHeight*opticalHeight),1.5*slotWidth/visibleWidth,1.5*heightLimit/visibleHeight);
+    }
     const extra=slotWidth-visibleWidth*fit;
     const anchor=pair.dataset.anchor;
     const offset=anchor==='right'?extra:anchor==='center'?extra/2:0;
-    slot.setAttribute('x',Number(slot.getAttribute('x'))+offset-left*scaleX*fit);
-    slot.setAttribute('y',Number(slot.dataset.lockupAxis)-center*scaleY*fit);
+    slot.setAttribute('x',slotX+offset-left*scaleX*fit);
+    slot.setAttribute('y',axis-center*scaleY*fit);
     slot.setAttribute('width',image.naturalWidth*fit);
     slot.setAttribute('height',image.naturalHeight*fit);
     for(const element of pair.querySelectorAll('#separator,#logo')) {
       element.setAttribute('transform','translate('+(offset-extra)+' 0)');
+    }
+    if(extra<0){
+      // Keep the entire enlarged lockup in its native safe area, about its original anchor.
+      const width=brandRight-slotX, scale=width/(width-extra);
+      const anchorX=anchor==='right'?brandRight:anchor==='center'?(slotX+brandRight)/2:slotX;
+      pair.setAttribute('transform','translate('+anchorX+' '+axis+') scale('+scale+') translate('+(-anchorX)+' '+(-axis)+')');
     }
     slot.dataset.partnerSupplied='true';
     slot.setAttribute('aria-label','Логотип партнёра');
@@ -184,7 +201,7 @@ async function buildSlides({referenceSlides, plan, assets, layoutSource}) {
             if(!image && use) image=find((use.getAttribute('href')||use.getAttribute('xlink:href')||'').slice(1));
           }
           if(image?.localName!=='image') throw new Error('A native image slot is required: '+id);
-          if(image.hasAttribute('data-lockup-axis')) await fitPartnerLogo(image,mediaBank[key],media.opticalCenterY);
+          if(image.hasAttribute('data-lockup-axis')) await fitPartnerLogo(image,mediaBank[key],media);
           image.removeAttribute('xlink:href');
           image.setAttribute('href',uri);
         }

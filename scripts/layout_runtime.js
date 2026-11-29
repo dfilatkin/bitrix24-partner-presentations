@@ -283,6 +283,13 @@ function applySvgLayout(svg, layout) {
     elements.forEach(el=>g.move(el,dx,dy));
     svg.dataset.auditCenter=JSON.stringify({ids,x,y});
   }
+  for(const title of svg.querySelectorAll('text[data-center-with-frames]')){
+    const frames=group(title.dataset.centerWithFrames.split(' '));
+    if(!frames.length) continue;
+    const grid=g.union(frames.map(g.bounds));
+    const text=ink(title);
+    g.move(title,0,(grid.y+grid.bottom-text.y-text.bottom)/2);
+  }
 }
 if (typeof module !== 'undefined') module.exports={svgGeometry,writeSvgText,configureSvgLayout,applySvgLayout};
 
