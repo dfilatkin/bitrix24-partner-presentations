@@ -59,6 +59,13 @@ function embed(plan, bank, templates) {
       if(slot==='partner-logo' && (demos.has(data) || !/^data:image\/(?:svg\+xml|png);base64,/.test(data))) {
         throw new Error('Для партнёра нужен собственный SVG или прозрачный PNG.');
       }
+      if(media.type==='video' && media.poster){
+        const type=mime[path.extname(media.poster).toLowerCase()];
+        if(!['image/png','image/jpeg','image/webp'].includes(type)) throw new Error('Для постера нужен PNG, JPEG или WebP.');
+        const poster='data:'+type+';base64,'+fs.readFileSync(media.poster).toString('base64');
+        media.posterKey='media'+sha(poster).slice(0,24);
+        assets[media.posterKey]=poster;
+      }
       media.key='media'+sha(data).slice(0,24);
       assets[media.key]=data;
       delete media.dataUri;
@@ -77,10 +84,9 @@ function packageHtml(referenceSource, result, id){
     return [key,result.assets[key]];
   })));
   html=html.replace(marker,'<meta name="presentation-id" content="'+id+'">\n<meta name="presentation-design" content="partner">');
-  const hook="slides.forEach((s,i)=>";
-  if(!html.includes(hook)) throw new Error('Reference presenter is missing its thumbnail hook.');
-  return html.replace(hook,()=>layoutSource+'\n'+hook)
-    .replace("addEventListener('click',b24TextEdit)","addEventListener('click',editGeneralSvg)");
+  const hook=/\/\* partner-layout-runtime \*\/[\s\S]*?\/\* end-partner-layout-runtime \*\//;
+  if(!hook.test(html)) throw new Error('Reference presenter is missing its layout runtime.');
+  return html.replace(hook,()=>layoutSource);
 }
 
 async function buildDeck({plan,browser,session}){

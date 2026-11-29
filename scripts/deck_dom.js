@@ -129,17 +129,30 @@ async function buildSlides({referenceSlides, plan, assets, layoutSource}) {
         if(!mediaBank[key]) throw new Error('Media not embedded: '+id);
         const uri='asset:'+key;
         if(media.type==='video'){
-          if(spec.layout!=='M42'||id!=='video') throw new Error('Full-slide video belongs only in M42.');
+          const full=spec.layout==='M42' && id==='video';
+          const framed=spec.layout==='M69' && id==='image' || spec.layout==='M59' && ['image1','image2'].includes(id);
+          if(!full && !framed) throw new Error('Видео поддерживается в M42 (video), M69 (image) и M59 (image1, image2).');
+          if(framed && (!media.posterKey || !media.alt?.trim())) throw new Error('Для демонстрации в рамке укажи poster и alt.');
           const fo=document.createElementNS(svgNS,'foreignObject');
-          for(const [k,v] of Object.entries({x:0,y:0,width:1920,height:1080})) fo.setAttribute(k,v);
+          const frame=framed ? find(id) : null;
+          if(frame){
+            for(const attr of ['id','x','y','width','height','clip-path','transform']) {
+              if(frame.hasAttribute(attr)) fo.setAttribute(attr,frame.getAttribute(attr));
+            }
+            frame.replaceWith(fo);
+          }else{
+            for(const [k,v] of Object.entries({x:0,y:0,width:1920,height:1080})) fo.setAttribute(k,v);
+            svg.append(fo);
+          }
           const video=document.createElementNS(htmlNS,'video');
           video.setAttribute('src',uri);
-          video.style.cssText='display:block;width:100%;height:100%;object-fit:cover';
+          if(media.posterKey) video.setAttribute('poster','asset:'+media.posterKey);
+          if(framed) video.dataset.tour='true';
+          video.style.cssText='display:block;width:100%;height:100%;object-fit:'+(framed?'contain':'cover');
           if(media.sound) video.dataset.videoSound='on';
-          if(media.loop) video.setAttribute('loop','');
+          if(media.loop ?? framed) video.setAttribute('loop','');
           if(media.alt) video.setAttribute('aria-label',media.alt);
           fo.append(video);
-          svg.append(fo);
           continue;
         }
         const target = media.type==='3d' ?
@@ -197,6 +210,10 @@ async function buildSlides({referenceSlides, plan, assets, layoutSource}) {
         if(!visible.some(value=>canonical(value)===canonical(required))) throw new Error('Missing required text: '+required);
       }
       const slide={...base,title:spec.title,notes:spec.notes,html:svg.outerHTML,composition};
+      if(spec.outlineLevel!=null){
+        if(!['chapter','section','slide'].includes(spec.outlineLevel)) throw new Error('outlineLevel: chapter, section или slide.');
+        slide.outlineLevel=spec.outlineLevel;
+      }
       result.push(slide);
       report.push({slide:offset+1,layout:spec.layout,sourceBlocks:spec.sourceBlocks,filled:visible.length});
     }catch(error){

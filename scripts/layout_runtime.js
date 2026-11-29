@@ -288,7 +288,7 @@ if (typeof module !== 'undefined') module.exports={svgGeometry,writeSvgText,conf
 
 function editGeneralSvg(event){
   const original=event.target.closest('text[data-b24-text]');
-  if(!original||document.fullscreenElement) return;
+  if(!original||original.hasAttribute('data-free-text')||document.fullscreenElement) return;
   const svg=original.ownerSVGElement;
   const baseline=svg.outerHTML;
   b24TextEdit(event);
@@ -305,6 +305,11 @@ function editGeneralSvg(event){
       writeSvgText(original,value,Number(original.dataset.lineStep)||undefined);
       applySvgLayout(svg,slides[index].composition||{});
       slides[index].html=compactHTML($('canvas').innerHTML);
+      if(original.id==='title'){
+        const title=value.replace(/\s+/g,' ').trim();
+        if(title){slides[index].title=title;$('thumbs').children[index].title=title;$('slide').setAttribute('aria-label',title);}
+      }
+      labelGallery();
       refreshThumbnail(index,true);
       sync();
       markDirty();
