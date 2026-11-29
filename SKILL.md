@@ -1,6 +1,6 @@
 ---
-name: bitrix24-partner-html
-description: Скилл для ИИ-агентов, который собирает презентации в фирменном стиле Битрикс24 для партнёров компании.
+name: bitrix24-partner-presentations
+description: Create Bitrix24-branded presentations for partners. Use this skill to build a new deck or restyle existing slides with the partner’s logo alongside the Bitrix24 logo.
 ---
 
 # Партнёр × Битрикс24
