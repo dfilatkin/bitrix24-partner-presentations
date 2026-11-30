@@ -1,19 +1,17 @@
-# A skill for creating Bitrix24-branded presentations
+# Скилл для оформления презентаций в стиле Битрикс24
 
-[Русский](README.ru.md)
+С этим скиллом партнёры Битрикс24 могут поручить ИИ-агенту подготовку слайдов для встречи с клиентом, вебинара или выступления. Агент соберёт презентацию с нуля по вашей теме или оформит готовую в фирменном стиле Битрикс24.
 
-If you’re a Bitrix24 partner preparing for a client meeting or webinar, you can give your AI agent a topic or a deck you already have. It can build a presentation from scratch or restyle your slides to match the Bitrix24 brand.
+## Как пользоваться
 
-## How to use it
+[Скачайте скилл](https://github.com/dfilatkin/bitrix24-partner-presentations/releases/latest/download/bitrix24-partner-presentations.zip), прикрепите архив в чате Codex и напишите «Установи этот скилл».
 
-[Download the skill](https://github.com/dfilatkin/bitrix24-partner-presentations/releases/latest/download/bitrix24-partner-presentations.zip), attach the ZIP file in a Codex chat, and ask Codex to install it.
+После установки откройте новый чат. Приложите логотип своей компании к запросу — он появится на слайдах рядом с логотипом Битрикс24.
 
-Once it’s installed, start a new chat. Attach your company logo along with your request so the agent can place it alongside the Bitrix24 logo on your slides.
+**Если начинаете с нуля**, расскажите, для кого презентация и что хотите показать.
 
-**Starting from scratch?** Tell the agent who the slides are for and what you want to show them.
+> Собери презентацию на восемь слайдов для владельца мебельного салона. Покажи на примере одного заказа, как его команда может вести клиента в Битрикс24 от первого звонка до доставки.
 
-> Create an eight-slide presentation for the owner of a furniture store. Follow one order from the first phone call through delivery to show how the team can manage it in Bitrix24.
+**Если презентация уже есть**, прикрепите её к тому же сообщению и напишите, что нужно изменить.
 
-**Already have a presentation?** Attach it and tell the agent what you’d like to change.
-
-> Give these slides the Bitrix24 look. Keep my wording, numbers, and slide order. I’ve attached our company logo.
+> Оформи эти слайды в фирменном стиле Битрикс24. Сохрани мой текст, цифры и порядок слайдов. Логотип нашей компании я приложил.
